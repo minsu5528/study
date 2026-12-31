@@ -12,6 +12,7 @@ public:
 class BulletPool {
 private:
 	Bullet bullet_pool[N];
+	bool bullet_check[N] = { false, }; //빌려주면 true, 아니면 false
 	int pool_stack[N];
 	int p_top;
 public:
@@ -23,10 +24,12 @@ public:
 	}
 	Bullet* allocate() {
 		if (p_top >= N) {
-			cout << "총알이 없음 - ";
+			cout << "총알이 없음\n";
 			return nullptr;
 		}
 		size_t index = pool_stack[p_top++];
+		bullet_check[index] = true;
+		cout << "빌려준 총알 주소: " << &bullet_pool[index] << "\n";
 		//cout << p_top << "," <<index << "\n";
 		return &bullet_pool[index];
 	}
@@ -34,9 +37,15 @@ public:
 		if (b == nullptr) return;
 		if (b < &bullet_pool[0] || b> &bullet_pool[N-1]) return;
 
-		cout << "총알 반환\n";
 		size_t index = b - &bullet_pool[0];
+		if (bullet_check[index] == false) {
+			cout << "이미 반환된 총알\n";
+			return;
+		}
+
 		pool_stack[--p_top] = index;
+		bullet_check[index] = false;
+		cout << "총알 반환 성공: " << b << "\n";
 		return;
 	}
 };
@@ -46,14 +55,15 @@ int main(void) {
 	BulletPool B;
 	Bullet* adress[50] = { nullptr, };
 	adress[0] = B.allocate();
-	cout << "첫 번째 총알 주소 : " << adress[0] << "\n";
 	adress[1] = B.allocate();
-	cout << "두 번째 총알 주소 : " << adress[1] << "\n";
 	adress[2] = B.allocate();
-	cout << "세 번째 총알 주소 : " << adress[2] << "\n";
 	adress[3] = B.allocate();
-	cout << "네 번째 총알 주소 : " << adress[3] << "\n";
 	B.release(adress[2]);
 	adress[2] = B.allocate();
-	cout << "다섯 번째 총알 주소 : " << adress[2] << "\n";
+
+	B.release(adress[2]);
+	B.release(adress[2]);   // 같은 것을 한 번 더
+	Bullet* x = B.allocate();
+	Bullet* y = B.allocate();
+	cout << x << " " << y << "\n";
 }
