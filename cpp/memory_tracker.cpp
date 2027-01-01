@@ -7,33 +7,27 @@ using namespace std;
 int new_cnt, del_cnt;
 size_t size_chk;
 
-class Record {
-public:
-	void* p;
-	size_t size;
-};
-
-Record rec[100];
 
 void* operator new(size_t size) {
-	void* p = malloc(size);
-	size_chk += size; new_cnt++;
+	size_t temp = size + 16;
+	void* p = malloc(temp);
 	if (p == nullptr) throw bad_alloc();
-	int index = (int)p % 100;
-	rec[index].p = p; rec[index].size = size;
+	size_t* sp = static_cast<size_t*>(p);
+	*sp = size;
+	size_chk += size; new_cnt++;
+	p = static_cast<char*>(p) + 16;
+
 	return p;
 }
 
 void operator delete(void* p) noexcept {
 	if (p == nullptr) return;
-	del_cnt++;
-	int index = (int)p % 100;
-	size_chk -= rec[index].size;
-	rec[index].p = NULL; rec[index].size = NULL;
+	p = static_cast<char*>(p) - 16;
+	size_t* sp = static_cast<size_t*>(p);
+	size_chk -= *sp; del_cnt++;
 	free(p);
 	return;
 }
-
 
 
 int main(void) {
